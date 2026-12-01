@@ -1,6 +1,6 @@
 # JumpVNC 开发指南
 
-本指南说明源码构建、测试和后端开发入口。下载安装与连接步骤见 [项目首页](../README.md)。以下命令默认从仓库根目录执行。
+本指南说明源码构建、测试和后端开发入口。下载安装与连接步骤见 [项目首页](../readmes/README.zh-hans.md)。以下命令默认从仓库根目录执行。
 
 ## 服务端
 
@@ -22,7 +22,7 @@ Agent 与桌面后端分别构建，根据平台选择后端：
 - [Windows LibVNCServer + DXGI 后端](../desktop/windows/README.md)：依赖准备、编译、系统服务部署与真实 RFB 验收。
 - [Linux LibVNCServer + X11 后端](../desktop/linux/README.md)：CMake 构建、运行依赖及隔离 Xvfb 测试。
 
-构建后按 [快速开始](../README.md#快速开始) 准备配置、密钥和密码。`configs/linux.example.yaml` 与 `configs/windows.service.example.yaml` 使用 LibVNCServer 后端。
+构建后按 [快速开始](../readmes/README.zh-hans.md#快速开始) 准备配置、密钥和密码。`configs/linux.example.yaml` 与 `configs/windows.service.example.yaml` 使用 LibVNCServer 后端。
 
 ### 可选的 TigerVNC 后端
 

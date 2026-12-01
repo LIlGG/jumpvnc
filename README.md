@@ -1,72 +1,120 @@
+<div align="center">
+  <a href="https://github.com/jumpserver/jumpvnc"><img src="docs/images/jumpvnc-icon.png" alt="JumpVNC" width="128" /></a>
+
 # JumpVNC
 
-**SSH + VNC，让远程桌面与文件上传下载共用一个安全连接。**
+**SSH + VNC: remote desktop and file transfer over one secure connection.**
 
-JumpVNC 是 JumpServer 团队开发的远程桌面工具：VNC 提供桌面操作，SSH 提供身份认证、加密与连接复用，SFTP 提供文件上传下载。在同一个客户端中即可操作远程桌面、同步文本和传输文件。
+[![License](https://img.shields.io/github/license/jumpserver/jumpvnc?label=license)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/jumpserver/jumpvnc?label=release)](https://github.com/jumpserver/jumpvnc/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/jumpserver/jumpvnc/total?label=downloads)](https://github.com/jumpserver/jumpvnc/releases)
 
-提供 macOS、Windows、Linux 客户端，以及 Windows、Linux 服务端。JumpVNC 是产品名，SVNC 是接入协议名，可独立使用，无需部署 JumpServer。
+[English](README.md) · [中文(简体)](readmes/README.zh-hans.md) · [中文(繁體)](readmes/README.zh-hant.md)
 
-**连接管理**
+</div>
 
-![JumpVNC Viewer 连接管理](docs/images/connection-manager.png)
+## What is JumpVNC?
 
-**远程桌面**
+JumpVNC is a remote desktop tool developed by the JumpServer team. VNC provides desktop control, SSH provides authentication, encryption, and connection reuse, and SFTP provides file upload and download. One Viewer window covers the desktop, text clipboard synchronization, and file transfer.
 
-![通过 JumpVNC Viewer 访问 Windows 桌面](docs/images/remote-desktop.png)
+Viewer apps support macOS, Windows, and Linux; server packages support Windows and Linux. JumpVNC is the product name and SVNC is the access protocol. JumpVNC can be used independently; deploying JumpServer is not required.
 
-## 应用场景
+JumpVNC is in early development. The [SVNC specification](docs/protocol.md) is a v0.1 draft and may change before v1.0.
 
-- **远程办公与运维**：从 macOS、Windows 或 Linux 访问远程桌面，操作业务软件、排查问题，并在本机与远程机器之间复制文本、上传和下载文件。
-- **给 VNC 补上文件传输**：远程桌面操作时，直接将本机文件上传到远端，或将远端文件下载到本机，无需再单独打开文件传输工具。
-- **简化网络接入**：桌面和文件共用一个 TCP 端口，适合希望减少防火墙开放端口、使用 SSH 公钥管理访问的环境。
-- **无显示器的 Linux 桌面**：配合 Xvfb 提供远程图形环境，运行开发工具或图形化管理程序。见 [无显示器部署说明](deployments/linux/README.md)。
+## Screenshots
 
-## 差异化特点
+<p align="center">
+  <img src="docs/images/connection-manager.png" alt="JumpVNC Viewer connection manager" width="49%" />
+  <img src="docs/images/remote-desktop.png" alt="Windows desktop opened in JumpVNC Viewer" width="49%" />
+</p>
 
-| 特点 | 使用体验 |
+## Features
+
+| Feature | What you get |
 | --- | --- |
-| **单端口** | SSH 承载 VNC 桌面与 SFTP 文件传输，默认只需开放 TCP `5922`。 |
-| **文件传输** | 桌面窗口内浏览目录、拖放上传和下载文件，无需依赖 VNC 文件传输扩展。 |
-| **SSH 认证** | 公钥认证、主机校验与传输加密，桌面和文件权限分别配置。 |
-| **视频编码** | Windows 支持 H.264，优先使用硬件编码；文字办公可切换清晰模式。 |
+| **Single port** | SSH carries both the VNC desktop and SFTP file transfer. Open only TCP `5922` by default. |
+| **File transfer** | Browse remote directories in the desktop window, drag files in from your computer, and download selected files. No VNC file-transfer extension is required. |
+| **SSH authentication** | Public key authentication, host verification, and encrypted transport. Desktop and file access are authorized separately. |
+| **Shareable connections** | Export and import `.svnc` connection files. They never contain passwords, private keys, or host trust state. |
+| **Video encoding** | H.264 video mode on Windows and Linux, with hardware encoding preferred and software fallback. Switch to Sharp mode for text-heavy work. |
+| **Remote audio** | Windows servers stream system audio from the default playback device to the Viewer. |
 
-Linux 当前支持 X11，Windows 共享控制台桌面。多个连接访问同一个桌面。Windows 支持远端系统声音。目前不支持 Linux 音频、多屏选择或 Wayland 桌面。
+Linux supports X11 only and rejects Wayland sessions. Windows shares the physical console desktop. Multiple connections share the same desktop. Neither backend supports selecting a monitor, and Windows does not support rotated displays. Linux audio is not supported yet.
 
-## 快速开始
+## Use cases
 
-### 1. 下载
+- **Remote work and operations**: access a desktop from macOS, Windows, or Linux, run business software, troubleshoot issues, and move text and files between machines.
+- **File transfer for VNC**: upload local files and download remote files from the desktop window instead of opening a separate file-transfer tool.
+- **Simpler network access**: desktop and file transfer share one TCP port, which suits environments that want fewer firewall openings and SSH public key management.
+- **Headless Linux desktops**: pair the Linux server with Xvfb to provide a graphical environment for development or management tools. See [headless deployment](deployments/linux/README.md).
 
-打开 [GitHub Releases](https://github.com/jumpserver/jumpvnc/releases/latest)，下载对应平台的安装包。每个文件均提供 SHA-256 校验文件。
+## Platform support
 
-| 用途 | 平台 | 下载产物 |
+| Role | Platform | Notes |
 | --- | --- | --- |
-| 客户端 | macOS（Apple Silicon / Intel） | `jumpvnc-viewer-macos-universal` |
-| 客户端 | Windows（amd64） | `jumpvnc-viewer-windows-amd64-setup.exe` / `jumpvnc-viewer-windows-amd64.zip` |
-| 客户端 | Linux（amd64 / arm64） | `jumpvnc-viewer-linux-amd64.tar.gz` / `jumpvnc-viewer-linux-arm64.tar.gz` |
-| 服务端 | Linux（amd64 / arm64） | `jumpvnc-server-linux-amd64` / `jumpvnc-server-linux-arm64` |
-| 服务端 | Windows（amd64） | `jumpvnc-server-windows-amd64-setup.exe` |
+| Viewer | macOS | Universal package for Apple Silicon and Intel. |
+| Viewer | Windows | amd64. Requires Microsoft Edge WebView2 Runtime. |
+| Viewer | Linux | amd64 / arm64. Requires GTK 3 and WebKitGTK. |
+| Server | Windows | x64, Windows 10 or later. Shares the physical console desktop. |
+| Server | Linux | amd64 / arm64. Requires systemd user services and an X11 session. |
 
-### 2. 安装服务端
+## Quick start
 
-以下使用下载包中的程序部署，无需安装 Go、Node.js 或编译工具。安装程序自动生成连接密钥，也可在安装后改用已有 SSH 公钥。服务端只需向客户端开放 TCP `5922`，内部 VNC 端口 `5900` 保持回环监听。
+Server packages include the binaries and deployment scripts; Go, Node.js, and compilers are not required. Installers generate the connection credentials automatically, and the authorized key can be replaced with an existing SSH public key after installation.
 
-#### Windows：双击安装
+The Viewer and Windows management window currently use Chinese labels. English translations appear in parentheses.
 
-1. 双击 `jumpvnc-server-windows-amd64-setup.exe`，按提示授权安装。安装程序自动准备运行库、初始化配置、安装系统服务并添加防火墙规则。
-2. 安装完成后打开 **JumpVNC Server** 管理窗口。主机密钥、连接密钥和 VNC 密码均已自动生成，默认 SSH 用户名为 `vncuser`，端口为 `5922`。文件目录默认为公共文档下的 `JumpVNC Files`。
-3. 点击“复制连接信息”获取地址、端口、用户名、密码和主机指纹；点击“复制连接私钥”获取客户端使用的 SSH 私钥。
+### 1. Download
 
-双击托盘图标可随时打开管理窗口，修改用户名、监听地址、授权公钥、VNC 密码、文件目录及读写权限，保存后自动应用。也可替换授权公钥，改用已有的客户端密钥。
+Download the package for your platform from [Releases](https://github.com/jumpserver/jumpvnc/releases/latest). Every asset has a matching `.sha256` checksum file.
 
-Windows 服务 `SuperVNC` 随系统启动。退出托盘、注销或切换用户后，服务继续接受 SSH 和 SFTP 连接。切换物理控制台时，旧桌面连接结束，服务会为当前控制台启动新的抓屏进程；在 Viewer 中重新连接即可访问当前登录界面或已获授权的桌面。再次运行安装程序可升级，保留已有配置与凭据。卸载会移除服务和防火墙规则，保留用户配置及文件。
+| Component | Platform | Release asset |
+| --- | --- | --- |
+| Viewer | macOS universal | `jumpvnc-viewer-macos-universal.zip` |
+| Viewer | Windows amd64 | `jumpvnc-viewer-windows-amd64-setup.exe` or `jumpvnc-viewer-windows-amd64.zip` |
+| Viewer | Linux amd64 / arm64 | `jumpvnc-viewer-linux-amd64.tar.gz` / `jumpvnc-viewer-linux-arm64.tar.gz` |
+| Server | Linux amd64 / arm64 | `jumpvnc-server-linux-amd64.tar.gz` / `jumpvnc-server-linux-arm64.tar.gz` |
+| Server | Windows amd64 | `jumpvnc-server-windows-amd64-setup.exe` |
 
-如需从 Viewer 登录 Windows，在安装时勾选 **Enable Windows console sign-in from JumpVNC Viewer**，启用可选的 Windows 凭据提供程序（Credential Provider）。默认连接共享物理控制台，未启用此组件也能查看桌面并在 Windows 登录界面手动输入凭据。两种方式的画面和键鼠都走 VNC，无需开启 RDP。
+### 2. Install the server
 
-**远端声音（Windows）**　在已连接的 Viewer 顶部打开“声音”，勾选“播放远端声音”，可用滑块调节本机播放音量。需要服务端和 Viewer 都支持声音。服务端采集当前 Windows 默认播放设备的系统声音；关闭、断开连接或锁屏会停止该连接的音频。首次连接默认静音，无需开启麦克风或额外端口。
+The server only needs TCP `5922` reachable from the Viewer by default. The internal VNC port `5900` stays on loopback.
 
-#### Linux：运行安装脚本
+#### Windows: run the installer
 
-下载对应架构的 tar.gz，在已登录的 X11 桌面终端解压并安装（以下以 amd64 为例）：
+1. Run `jumpvnc-server-windows-amd64-setup.exe` and approve the elevation prompt. The installer prepares the Visual C++ runtime, initializes the configuration, registers the `JumpVNC Server` system service (internal name `SuperVNC`), and adds the firewall rule.
+2. Open **JumpVNC Server** from the Start menu. Host keys, the connection key, and the VNC password are generated automatically. The default SSH user is `vncuser`, the SSH port is `5922`, and the file root is `JumpVNC Files` under Public Documents.
+3. Click **复制连接信息** (Copy connection info) to get the address, port, user name, password, and host fingerprint. Click **复制连接私钥** (Copy connection key) to get the SSH private key used by the Viewer.
+
+Double-click the tray icon to reopen the management window. You can change the SSH user name, listen address, authorized public keys, VNC password, file root, and read/write mode; changes apply when saved. You can also replace the authorized key with your own client key.
+
+The `JumpVNC Server` service starts with Windows. Closing the management window, quitting the tray app, signing out, or switching users does not stop SSH or SFTP access. When the physical console session changes, the previous desktop connection ends and the server starts a capture process for the current console; reconnect in the Viewer to see the current sign-in screen or authorized desktop. Running the installer again upgrades in place and keeps the existing configuration and credentials. Uninstalling removes the service and firewall rule but keeps user configuration and files.
+
+#### Windows console sign-in (optional)
+
+To sign in to Windows from the Viewer, select **Enable Windows console sign-in from JumpVNC Viewer** during installation. This installs an optional Windows Credential Provider. The default connection shares the physical console; without the provider, you can still view the desktop and type credentials at the Windows sign-in screen. Both paths carry video, keyboard, and mouse over VNC and do not require RDP.
+
+To enter a dedicated desktop automatically, select **Use a dedicated standard local account (JumpVNCUser) with a device-generated password** under the sign-in option. The installer creates the standard local user `JumpVNCUser` on each machine and stores a random password encrypted with Windows DPAPI on the server. In the Viewer, leave the Windows account blank and connect with the generated SSH private key and VNC password. Upgrades reuse the account and key. Clearing the option or uninstalling disables the account but keeps user files. An existing account with the same name is not taken over.
+
+The Viewer waits until Windows confirms that the target account's console desktop is unlocked, then shows the picture and enables input. It can sign in when nobody is logged in and unlock the account's own desktop when that account is locked. If another account is using the physical console, the dedicated desktop follows the normal Windows user-switch flow. The example below authorizes switching to `wrd`; to authorize the dedicated desktop, use `JumpVNCUser` as the target. Run it from the current desktop user's PowerShell session:
+
+```powershell
+$target = (Get-LocalUser -Name 'wrd' -ErrorAction Stop).SID.Value
+if (!(Test-Path 'HKCU:\Software\JumpVNC')) { New-Item 'HKCU:\Software\JumpVNC' | Out-Null }
+New-ItemProperty 'HKCU:\Software\JumpVNC' -Name AllowConsoleSwitchToSID -Value $target -PropertyType String -Force | Out-Null
+```
+
+The server verifies the target account's Windows interactive credentials, then the current user's JumpVNC tray requests the Windows lock screen. When Windows shows the target user's sign-in tile, the Credential Provider submits that user's credentials while the original user's programs keep running. This feature requires the updated server, tray, and Credential Provider, and Windows fast user switching must be enabled.
+
+If the Credential Provider log shows `pipe.opened.unlock` followed by `tile.console_mismatch`, Windows is asking to unlock the original account. At the Ctrl+Alt+Del security screen, the console user chooses **Switch user**, then connects to the target account from the Viewer. The original session and its programs remain. Automatic switching also stops when Windows requires additional verification or another Viewer occupies the connection. Revoke the authorization with:
+
+```powershell
+Remove-ItemProperty 'HKCU:\Software\JumpVNC' -Name AllowConsoleSwitchToSID
+```
+
+#### Linux: run the installer script
+
+Download the tar.gz for your architecture, then extract and install it from a terminal in a signed-in X11 desktop session (amd64 shown):
 
 ```bash
 tar -xzf jumpvnc-server-linux-amd64.tar.gz
@@ -74,44 +122,62 @@ cd jumpvnc-server-linux-amd64
 bash install.sh
 ```
 
-脚本自动安装程序、准备运行库、生成密钥和密码，并配置桌面登录自启。安装结束会显示连接信息和私钥文件位置；升级时重新运行新包中的脚本，原配置与凭据会保留。
+The script runs as the current desktop user, requests sudo when needed, installs the program, prepares runtime libraries, generates keys and a password, and configures desktop login autostart. It prints the connection details and the private key path at the end. Re-run the script from a newer package to upgrade; existing configuration and credentials are kept. To install before a graphical session is available, run `bash install.sh --no-start`; the server starts at the next X11 login.
 
-当前下载包基于 Debian 13 构建，支持 amd64 / arm64。详细用法、服务管理及无显示器部署见 [Linux 安装说明](docs/linux-install.md)。
+Server packages are built on Debian 13 for amd64 and arm64. Other distributions need a compatible glibc, FFmpeg, and X11 runtime. See the [Linux installation guide](docs/linux-install.md) for service management and configuration, and [headless deployment](deployments/linux/README.md) for Xvfb desktops.
 
-### 3. 连接桌面与传输文件
+### 3. Connect and transfer files
 
-1. macOS 解压后打开 `JumpVNC.app`；Windows 运行 Viewer 安装程序，或解压便携包打开 `JumpVNC.exe`（需要 Microsoft Edge WebView2 Runtime）；Linux 解压后以普通用户运行包内的 `sh install.sh`，或使用包内的 `.deb` / `.rpm` 安装，再从应用菜单打开 JumpVNC。Linux 需要 GTK 3 和 WebKitGTK，详见 [客户端安装说明](client/README.md#安装)。
-2. 协议选择 **SVNC**，填写服务器地址和端口（默认 `5922`）。「高级设置」中的 **SSH 用户名**（默认 `vncuser`）用于连接 JumpVNC 服务。若需指定私钥，可从 Windows 管理窗口复制连接私钥并保存为本机文件，或使用 Linux 安装输出指示的文件，然后点击「选择文件」。留空时使用本机 SSH 身份，加密私钥需先加入 SSH agent。
-3. 首次连接时核对服务端的 SSH 主机指纹，并按提示输入 **VNC 密码**。Windows 服务端可通过「复制连接信息」获取 VNC 密码，Linux 服务端会在安装结束时显示。
-4. 使用 Windows 登录组件时，在 Viewer 主表单填写 **Windows 账号**（例如 `.\Administrator`）和该本机账号的 **Windows 密码**，macOS 可选择在本机钥匙串中记住密码。未启用托管账号时，留空 Windows 账号即可普通连接。Viewer 完成 SSH 和 VNC 认证后，才能请求 Windows 登录。
+1. Open the Viewer. On macOS, unzip `jumpvnc-viewer-macos-universal.zip` and open `JumpVNC.app`. On Windows, run the setup program, or extract the portable zip and open `JumpVNC.exe`. On Linux, extract `jumpvnc-viewer-linux-<arch>.tar.gz` and run `sh install.sh` as a regular user, or install the included `.deb` or `.rpm`, then open JumpVNC from the application menu. Windows requires Microsoft Edge WebView2 Runtime; Linux requires GTK 3 and WebKitGTK. See [Viewer installation](client/README.md#安装) for package details.
+2. Select **SVNC** as the protocol and enter the server address and port (default `5922`). Under **高级设置** (Advanced), set **SSH 用户名** (SSH user), which defaults to `vncuser`. To use a specific private key, copy the connection key from the Windows management window or use the file printed by the Linux installer, then click **选择文件** (Choose file). Leave it empty to use your local SSH identity; encrypted keys must be added to an SSH agent first.
+3. Verify the SSH host fingerprint on first connection and enter the **VNC password** when prompted. Get the password from **复制连接信息** on Windows or from the Linux installer output.
+4. To use Windows console sign-in, enter the **Windows 账号** (Windows account, for example `.\Administrator`) and that local account's **Windows 密码** (Windows password) in the Viewer form. On macOS, you can save the password in the login keychain. Leave the Windows account blank for a normal connection when managed accounts are not enabled. The Viewer requests Windows sign-in only after SSH and VNC authentication succeed.
+5. After the desktop opens, click **文件管理** (Files) to browse remote directories. Drag files from your computer into the panel to upload, or select a file and download it. File management requires SFTP to be enabled on the server.
+6. Use **设置** (Settings) to switch between **清晰** (Sharp) and **视频** (Video) modes. While the window is active, the text clipboard syncs in both directions automatically.
 
-   如需自动进入专用桌面，管理员可在安装器的 Windows console sign-in 选项下勾选 **Use a dedicated standard local account**。每台机器创建普通本地用户 `JumpVNCUser`，随机密码通过 Windows DPAPI 加密，只保存在服务端。Viewer 留空 Windows 账号，使用该安装生成的 SSH 连接私钥和 VNC 密码连接。升级会复用原账号和密钥；取消勾选或卸载会禁用专用账号，保留用户文件。同名的既有账号不会被接管。
+On a Windows physical desktop, right-click the JumpVNC tray icon and choose **远程连接** (Remote connections) to see source addresses and connection durations and to disconnect selected or all desktop sessions. The same view is available at the bottom of the management window.
 
-   Viewer 会等到 Windows 确认目标账号的控制台桌面已解锁，再显示画面并启用操作。无人登录时可登录目标账号，该账号已锁屏时可解锁自己的桌面。如果其他账号正在使用物理控制台，专用桌面也遵循 Windows 用户切换流程。下面以切换到 `wrd` 为例；要授权切换到专用桌面，将目标账号填为 `JumpVNCUser`。由当前桌面用户在自己的 PowerShell 中执行，授权仅对该目标账号的 SID 生效。
+See the [Viewer guide](client/README.md) for more operations. For existing VNC viewers, see [SSH tunnel compatibility](docs/protocol.md#71-ssh-本地转发).
 
-   ```powershell
-   $target = (Get-LocalUser -Name 'wrd' -ErrorAction Stop).SID.Value
-   if (!(Test-Path 'HKCU:\Software\JumpVNC')) { New-Item 'HKCU:\Software\JumpVNC' | Out-Null }
-   New-ItemProperty 'HKCU:\Software\JumpVNC' -Name AllowConsoleSwitchToSID -Value $target -PropertyType String -Force | Out-Null
-   ```
+### Remote audio (Windows)
 
-   服务端先验证目标账号的 Windows 交互登录凭据，当前用户的 JumpVNC 托盘随后请求 Windows 锁屏。Windows 提供目标用户的登录磁贴时，登录组件提交该用户的凭据，原用户的程序继续运行。此功能要求更新服务、托盘和凭据提供程序，并允许 Windows 快速用户切换。
+In a connected Viewer, open **声音** (Sound) in the title bar and select **播放远端声音** (Play remote audio); use the slider to set the local volume. Both the server and Viewer must support audio. The server captures the current Windows default playback device. Turning playback off, disconnecting, or locking the screen stops audio for that connection. New connections start muted; no microphone or extra port is required.
 
-   如果凭据组件日志依次出现 `pipe.opened.unlock` 和 `tile.console_mismatch`，Windows 正在要求解锁原账号。此时由控制台用户在 Ctrl+Alt+Del 安全界面选择 **切换用户**，再从 Viewer 连接目标账号。原会话和其中的程序会保留。Windows 要求额外验证或有其他 Viewer 占用连接时，自动切换也会停止。撤销授权可执行 `Remove-ItemProperty 'HKCU:\Software\JumpVNC' -Name AllowConsoleSwitchToSID`。
+## Documentation
 
-5. 进入桌面后，点击“文件管理”浏览远程目录，从本机文件管理器拖入文件上传，或选中文件下载到本机。文件管理需服务端已启用 SFTP。
-6. 按需在“设置”中切换清晰或视频模式。当前窗口激活时，文本剪贴板自动双向同步。
+The in-repo guides below are currently written in Chinese.
 
-在 Windows 物理桌面右键 JumpVNC 托盘图标，选择 **远程连接**，可查看来源地址、连接时长并断开所选或全部桌面连接。也可以从服务管理窗口底部进入。
+| Guide | Contents |
+| --- | --- |
+| [Viewer guide](client/README.md) | Installation, connection manager, `.svnc` files, file transfer, quality modes, and metrics. |
+| [Linux server guide](docs/linux-install.md) | Installation, connection details, service management, and configuration. |
+| [Headless Linux deployment](deployments/linux/README.md) | Xvfb desktops with Xfce or KDE Plasma. |
+| [Development guide](docs/development.md) | Build, test, and backend entry points. |
+| [SVNC specification](docs/protocol.md) | SSH subsystem, desktop and file authorization, compatibility, and the v0.1 draft. |
+| [Connection file format](docs/connection-file.md) | `.svnc` v1 JSON format, import and export rules. |
 
-更多操作见 [Viewer 使用说明](client/README.md)。已有 VNC Viewer 的 SSH 隧道接入方式见 [兼容接入](docs/protocol.md#71-ssh-本地转发)。
+## Build from source
 
-源码构建与测试见 [开发指南](docs/development.md)；协议与第三方集成见 [SVNC 规范](docs/protocol.md)。
+The server requires Go 1.26.9 or later. The Viewer uses a separate Go module and requires Go 1.27.3 or later, Node.js, and npm.
 
-## 许可证
+```bash
+go build -o bin/jumpvnc ./cmd/server
+
+cd client
+npm --prefix frontend ci
+go tool mygo build -skip-dmg
+```
+
+See the [development guide](docs/development.md) for platform backends, tests, and packaging.
+
+## Contributing
+
+Issues and pull requests are welcome. For code changes, include tests and update the relevant guide under `docs/`.
+
+## License
 
 Copyright (c) 2014-2026 FIT2CLOUD, All rights reserved.
 
-本项目基于 GNU General Public License version 3（GPLv3）许可，与 [JumpServer 主仓库](https://github.com/jumpserver/jumpserver)一致。完整许可文本请参阅 [LICENSE](LICENSE)。
+Licensed under the GNU General Public License version 3 (GPLv3), consistent with the [JumpServer main repository](https://github.com/jumpserver/jumpserver). See [LICENSE](LICENSE) for the full license text.
 
-第三方组件保留其各自许可，见 [第三方许可说明](THIRD_PARTY_NOTICES.md)。
+Third-party components retain their own licenses; see [third-party notices](THIRD_PARTY_NOTICES.md).

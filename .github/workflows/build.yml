@@ -75,7 +75,9 @@ jobs:
           mkdir -p "dist/$package/bin" "dist/$package/sources"
           cp bin/jumpvnc "dist/$package/bin/"
           cmake --install build/linux --prefix "$PWD/dist/$package"
-          cp -R configs deployments docs "dist/$package/"
+          cp -R configs deployments docs readmes "dist/$package/"
+          mkdir -p "dist/$package/client"
+          cp client/README.md "dist/$package/client/"
           cp README.md LICENSE THIRD_PARTY_NOTICES.md "dist/$package/"
           install -m 755 deployments/linux/install.sh "dist/$package/install.sh"
           cp desktop/linux/README.md "dist/$package/BACKEND.md"
@@ -151,7 +153,9 @@ jobs:
           Copy-Item bin/jumpvnc.exe "$root/bin/"
           Copy-Item desktop/windows/build/Release/svnc-desktop.exe "$root/backends/windows/"
           Copy-Item desktop/windows/build/credential_provider/Release/jumpvnc-credential-provider.dll "$root/backends/windows/"
-          Copy-Item configs, deployments, docs $root -Recurse
+          Copy-Item configs, deployments, docs, readmes $root -Recurse
+          New-Item -ItemType Directory -Force "$root/client" | Out-Null
+          Copy-Item client/README.md "$root/client/"
           Copy-Item README.md, LICENSE, THIRD_PARTY_NOTICES.md $root
           Copy-Item desktop/windows/README.md "$root/BACKEND.md"
           go mod vendor -o "$root/sources/go-vendor"
