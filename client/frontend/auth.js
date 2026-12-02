@@ -1,3 +1,6 @@
+import { t } from './i18n.js';
+import { localizeBackendMessage } from './backend-messages.js';
+
 export function missingCredentials(profile) {
   const missing = [];
   if (profile.transport !== 'vnc' && !profile.user.trim()) missing.push('user');
@@ -27,17 +30,30 @@ let activeCancel;
 
 export function cancelCredentials() { activeCancel?.(); }
 
+export function credentialsTitle(fields) {
+  if (fields.length === 1) {
+    if (fields[0] === 'vncPassword') return t('viewer.credentials.enterVncPassword');
+    if (fields[0] === 'windowsPassword') return t('viewer.credentials.enterWindowsPassword');
+    if (fields[0] === 'sshPassword') return t('viewer.credentials.enterSshPassword');
+  }
+  return t('viewer.credentials.title');
+}
+
 export async function promptCredentials(profile, fields, message, onSave) {
   const dialog = document.getElementById('credentials-dialog');
   const form = document.getElementById('credentials-form');
   const save = document.getElementById('credentials-save');
   form.querySelectorAll('button').forEach(button => { button.disabled = false; });
   const savingPassword = fields.some(name => name.endsWith('Password'));
-  const saveLabel = savingPassword ? '保存到本机钥匙串' : '保存';
+  const saveLabel = savingPassword ? t('viewer.credentials.saveToKeychain') : t('common.save');
   save.textContent = saveLabel;
   save.hidden = !onSave || (savingPassword && window.mygo?.platform !== 'darwin');
-  document.getElementById('credentials-message').textContent = message || (fields.includes('windowsPassword')
-    ? `登录 ${profile.windowsAccount}` : '请填写连接所需的账号和密码。');
+  document.getElementById('credentials-title').textContent = credentialsTitle(fields);
+  document.getElementById('credentials-message').textContent = message
+    ? localizeBackendMessage(message)
+    : (fields.includes('windowsPassword')
+      ? t('viewer.credentials.loginWindows', { account: profile.windowsAccount })
+      : '');
   for (const row of form.querySelectorAll('[data-credential]')) {
     const name = row.dataset.credential;
     const input = form.elements[name];
@@ -74,14 +90,14 @@ export async function promptCredentials(profile, fields, message, onSave) {
     const controls = [...form.querySelectorAll('input, button')];
     const disabled = controls.map(input => input.disabled);
     controls.forEach(input => { input.disabled = true; });
-    save.textContent = '保存中…';
+    save.textContent = t('viewer.credentials.saving');
     try {
       const server = await onSave(next);
       const windowsPassword = fields.includes('windowsPassword') ? values.windowsPassword : profile.windowsPassword;
       Object.assign(profile, server.profile, { vncPassword: next.vncPassword, sshPassword: next.sshPassword, windowsPassword });
-      if (dialog.open) document.getElementById('credentials-message').textContent = '已保存，可以继续连接。';
+      if (dialog.open) document.getElementById('credentials-message').textContent = t('viewer.credentials.saved');
     } catch (err) {
-      if (dialog.open) document.getElementById('credentials-message').textContent = err?.message || String(err);
+      if (dialog.open) document.getElementById('credentials-message').textContent = localizeBackendMessage(err?.message || String(err));
     } finally {
       saving = false;
       if (!finished) {

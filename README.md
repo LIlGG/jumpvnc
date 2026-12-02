@@ -19,6 +19,8 @@ JumpVNC is a remote desktop tool developed by the JumpServer team. VNC provides 
 
 Viewer apps support macOS, Windows, and Linux; server packages support Windows and Linux. JumpVNC is the product name and SVNC is the access protocol. JumpVNC can be used independently; deploying JumpServer is not required.
 
+The Viewer interface supports English and Simplified Chinese. On first launch it follows the system language and falls back to Simplified Chinese for other languages; switch it from the **Local workspace** menu at the bottom-left of the connection manager, and desktop windows opened afterward use the same language. The Windows server management window still uses Chinese labels, so this guide keeps those button names in Chinese with English translations.
+
 JumpVNC is in early development. The [SVNC specification](docs/protocol.md) is a v0.1 draft and may change before v1.0.
 
 ## Screenshots
@@ -62,7 +64,7 @@ Linux supports X11 only and rejects Wayland sessions. Windows shares the physica
 
 Server packages include the binaries and deployment scripts; Go, Node.js, and compilers are not required. Installers generate the connection credentials automatically, and the authorized key can be replaced with an existing SSH public key after installation.
 
-The Viewer and Windows management window currently use Chinese labels. English translations appear in parentheses.
+The Viewer is available in English and Simplified Chinese; the Windows server management window still uses Chinese labels, shown with English translations here.
 
 ### 1. Download
 
@@ -129,11 +131,11 @@ Server packages are built on Debian 13 for amd64 and arm64. Other distributions 
 ### 3. Connect and transfer files
 
 1. Open the Viewer. On macOS, unzip `jumpvnc-viewer-macos-universal.zip` and open `JumpVNC.app`. On Windows, run the setup program, or extract the portable zip and open `JumpVNC.exe`. On Linux, extract `jumpvnc-viewer-linux-<arch>.tar.gz` and run `sh install.sh` as a regular user, or install the included `.deb` or `.rpm`, then open JumpVNC from the application menu. Windows requires Microsoft Edge WebView2 Runtime; Linux requires GTK 3 and WebKitGTK. See [Viewer installation](client/README.md#安装) for package details.
-2. Select **SVNC** as the protocol and enter the server address and port (default `5922`). Under **高级设置** (Advanced), set **SSH 用户名** (SSH user), which defaults to `vncuser`. To use a specific private key, copy the connection key from the Windows management window or use the file printed by the Linux installer, then click **选择文件** (Choose file). Leave it empty to use your local SSH identity; encrypted keys must be added to an SSH agent first.
-3. Verify the SSH host fingerprint on first connection and enter the **VNC password** when prompted. Get the password from **复制连接信息** on Windows or from the Linux installer output.
-4. To use Windows console sign-in, enter the **Windows 账号** (Windows account, for example `.\Administrator`) and that local account's **Windows 密码** (Windows password) in the Viewer form. On macOS, you can save the password in the login keychain. Leave the Windows account blank for a normal connection when managed accounts are not enabled. The Viewer requests Windows sign-in only after SSH and VNC authentication succeed.
-5. After the desktop opens, click **文件管理** (Files) to browse remote directories. Drag files from your computer into the panel to upload, or select a file and download it. File management requires SFTP to be enabled on the server.
-6. Use **设置** (Settings) to switch between **清晰** (Sharp) and **视频** (Video) modes. While the window is active, the text clipboard syncs in both directions automatically.
+2. Select **SVNC** as the protocol and enter the server address and port (default `5922`). Under **Advanced settings**, set **SSH username**, which defaults to `vncuser`. To use a specific private key, copy the connection key from the Windows management window or use the file printed by the Linux installer, then click **Choose file**. Leave it empty to use your local SSH identity; encrypted keys must be added to an SSH agent first.
+3. Verify the SSH host fingerprint on first connection and enter the **VNC password** when prompted. Get the password from **复制连接信息** (Copy connection info) in the Windows management window or from the Linux installer output.
+4. To use Windows console sign-in, enter the **Windows account** (for example `.\Administrator`) and that local account's **Windows password** in the Viewer form. On macOS, you can save the password in the login keychain. Leave the Windows account blank for a normal connection when managed accounts are not enabled. The Viewer requests Windows sign-in only after SSH and VNC authentication succeed.
+5. After the desktop opens, click **Files** to browse remote directories. Drag files from your computer into the panel to upload, or select a file and download it. File management requires SFTP to be enabled on the server.
+6. Use **Settings** to switch between **Sharp** and **Video** modes. While the window is active, the text clipboard syncs in both directions automatically.
 
 On a Windows physical desktop, right-click the JumpVNC tray icon and choose **远程连接** (Remote connections) to see source addresses and connection durations and to disconnect selected or all desktop sessions. The same view is available at the bottom of the management window.
 
@@ -141,7 +143,7 @@ See the [Viewer guide](client/README.md) for more operations. For existing VNC v
 
 ### Remote audio (Windows)
 
-In a connected Viewer, open **声音** (Sound) in the title bar and select **播放远端声音** (Play remote audio); use the slider to set the local volume. Both the server and Viewer must support audio. The server captures the current Windows default playback device. Turning playback off, disconnecting, or locking the screen stops audio for that connection. New connections start muted; no microphone or extra port is required.
+In a connected Viewer, open **Sound** in the title bar and select **Play remote audio**; use the slider to set the local volume. Both the server and Viewer must support audio. The server captures the current Windows default playback device. Turning playback off, disconnecting, or locking the screen stops audio for that connection. New connections start muted; no microphone or extra port is required.
 
 ## Documentation
 
