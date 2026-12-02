@@ -1,4 +1,5 @@
 import { SystemAudioPlayer } from './system-audio.js';
+import { t } from './i18n.js';
 
 export function soundControls(button, dialog) {
   const toggle = dialog.querySelector('input[type=checkbox]');
@@ -14,7 +15,7 @@ export function soundControls(button, dialog) {
     toggle.checked = !!player;
     volume.disabled = !supported;
     volume.style.setProperty('--volume', volume.value + '%');
-    note.textContent = message || (supported ? '' : '当前连接不支持远端声音');
+    note.textContent = message || (supported ? '' : t('viewer.sound.unsupported'));
     note.hidden = !note.textContent;
   }
   function stop() {
@@ -45,7 +46,7 @@ export function soundControls(button, dialog) {
     } catch {
       if (player !== next) return;
       stop();
-      refresh('无法打开本机音频输出');
+      refresh(t('viewer.sound.outputFailed'));
     }
   }
   toggle.addEventListener('change', () => {
@@ -88,7 +89,7 @@ export function soundControls(button, dialog) {
     if (!player) return;
     requested = false;
     stop();
-    refresh('远端音频已停止，请确认 Windows 桌面已解锁且有可用的播放设备。');
+    refresh(t('viewer.sound.stopped'));
   }
   const capability = () => refresh();
   return (next) => {

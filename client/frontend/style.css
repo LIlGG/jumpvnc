@@ -90,6 +90,8 @@ button.danger:hover:enabled { background: #fff4f4; }
 .wide { grid-column: 1 / -1; }
 
 .windows-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.field-hint { margin: 0; font-size: 12px; line-height: 1.5; color: #586572; }
+.identity-field .field-hint { margin-top: 6px; }
 .windows-fields .checkbox-row, .connection-advanced .checkbox-row { margin-top: 0; }
 .connection-advanced { border-top: 1px solid #e5e8e7; padding-top: 12px; }
 .connection-advanced > summary { width: fit-content; color: #536058; font-size: 12px; cursor: pointer; }
@@ -134,7 +136,7 @@ summary { cursor: pointer; }
 .setting-section h3 { font-size: 12px; font-weight: 550; color: #515d69; margin-bottom: 5px; }
 .setting-row { display: flex; align-items: center; justify-content: space-between; color: #303641; }
 .setting-row select { width: auto; min-width: 110px; padding: 4px 8px; }
-.setting-note { color: #586572; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.setting-note { color: #586572; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; text-wrap: pretty; }
 #quality-settings { margin-top: 5px; }
 .connection-info { font-size: 13px; font-weight: 550; line-height: 1.5; overflow-wrap: anywhere; user-select: text; }
 #connection-backend { margin: 2px 0 8px; }
@@ -232,4 +234,5 @@ dialog h2 { font-size: 15px; font-weight: 600; margin-bottom: 16px; }
 #host-key-fingerprint { display: block; padding: 12px; border-radius: 6px; background: #f3f4f6; overflow-wrap: anywhere; font-size: 11px; }
 #credentials-dialog { width: min(400px, 90vw); }
 #credentials-dialog h2 { margin-bottom: 14px; }
+#credentials-message:empty { display: none; }
 #credentials-message { margin-bottom: 18px; color: #747c87; line-height: 1.6; }
